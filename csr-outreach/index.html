@@ -1,198 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CSR Outreach CRM Demo</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSR Outreach System (demo)</title>
+<!--
+VOICE: a working internal tool for a two-person NGO fundraising team. Plain labels, no marketing.
+IDEA: the real system's layout, rebuilt with fictional data so an employer can click every section.
+-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-/* VOICE work tool, calm and exact, shown to a CSR consulting team
-   IDEA a survey map of the funder landscape: leads are places, fit is terrain, the pipeline is the route
-   PICTURE the working CRM itself: pipeline route on top, lead list, and an open lead with fit bars and the drafted email
-   COLOUR land ground, sea panels, contour brown for overdue, route magenta for the next action, ink text
-   TYPE Overpass 800 for titles and figures, Overpass for text
-   LAYOUT laptop: pipeline band, then list left and lead panel right; phone: pipeline, list, panel stacked */
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--panel:light-dark(#ffffff,#132a35);--sea:light-dark(#bfe3ee,#173847);--ink:light-dark(#13242e,#e6f0f3);--soft:light-dark(#4f6470,#9fb6c0);--line:light-dark(#d8e2e4,#244452);--route:light-dark(#d6127e,#ff5fae);--brown:light-dark(#a8551b,#e39a5f);--ok:light-dark(#1f7a5a,#5cc79a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em}
-button{font:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--route);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="demo-band" role="note">Demo with made-up companies and people. Nothing is sent and nothing leaves your browser. Built by Dr Nithin G N for an NGO fundraising team. <a href="#" id="demo-reset">Reset demo</a></div>
 
-<style>
-.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--panel)}
-.bar h1{font-size:clamp(22px,2.6vw,30px);font-weight:800}
-.bar p{margin:2px 0 0;color:var(--soft);font-size:14px}
-.demo{background:var(--sea);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:600}
-.who{display:flex;gap:8px;align-items:center;font-size:14px}
-.who select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:40px}
-</style>
-<header class="bar">
-  <div><h1>CSR Outreach CRM</h1><p>Find aligned CSR funders, draft tailored emails, send from your own inbox, follow up in-thread.</p></div>
-  <div class="who"><span class="demo">Demo · made-up companies and contacts · nothing is sent</span>
-    <label for="user">Signed in as</label><select id="user"><option>Asha (admin)</option><option>Ravi (drafts)</option></select></div>
-</header>
+<div id="login-screen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo"><span class="brand-mark">HF</span><div><div class="lw">Healthy Futures</div><div class="ls">TRUST · sample NGO</div></div></div>
+    <h2>Outreach System</h2>
+    <div class="field"><label>Email</label><input id="li-email" value="asha@healthyfutures.example"></div>
+    <div class="field"><label>Password</label><input id="li-pass" type="password" value="demo"></div>
+    <button class="btn btn-primary" id="li-go" style="width:100%">Sign in</button>
+    <p class="muted" style="font-size:12px;margin-top:12px">Demo: sign in as Asha (sends email) or Ravi (drafts and leads) with password <b>demo</b>. Each person sends from their own mailbox.</p>
+    <div class="login-switch"><button class="btn btn-line" data-as="asha@healthyfutures.example">Use Asha</button><button class="btn btn-line" data-as="ravi@healthyfutures.example">Use Ravi</button></div>
+    <div id="li-err" class="err"></div>
+  </div>
+</div>
 
-<style>
-.route{padding:16px max(4vw,16px) 6px}
-.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative}
-.stage{position:relative;padding:10px 8px 10px 0;border:0;background:none;text-align:left;color:var(--ink)}
-.stage .n{font:800 clamp(26px,3.4vw,40px)/1 Overpass,sans-serif}
-.stage .l{font-size:13.5px;color:var(--soft);font-weight:600}
-.stage::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--line)}
-.stage.on::before{background:var(--route)}
-.stage .pin{position:absolute;top:-5px;left:0;width:16px;height:16px;border-radius:50%;background:var(--panel);border:3px solid var(--line)}
-.stage.on .pin{border-color:var(--route)}
-.stage:hover .l{color:var(--route)}
-.hint{color:var(--soft);font-size:13.5px;margin:6px 0 0}
-@media(max-width:560px){.stages{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}}
-</style>
-<section class="route" aria-label="Pipeline">
-  <div class="stages" id="stages"></div>
-  <p class="hint">Click a stage to filter the list. Leads move along this route automatically as emails go out and replies come in.</p>
-</section>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">HF</span><div><div class="brand-name">Healthy Futures</div><div class="brand-sub">Outreach System</div></div></div>
+    <nav>
+      <button class="nav-item active" data-view="leads">All Leads</button>
+      <button class="nav-item" data-view="pipeline">Draft Queue <span class="nav-count" id="nc-drafts"></span></button>
+      <button class="nav-item" data-view="replies">Replies <span class="nav-count" id="nc-replies"></span></button>
+      <button class="nav-item" data-view="dashboard">Dashboard</button>
+      <button class="nav-item" data-view="mca">CSR Data (MCA)</button>
+      <button class="nav-item" data-view="research">CSR Research</button>
+      <button class="nav-item" data-view="funding">Grants &amp; RFPs</button>
+      <button class="nav-item" data-view="proposals">Proposals</button>
+      <button class="nav-item" data-view="knowledge">Knowledge Hub</button>
+      <button class="nav-item" data-view="test">Test Email</button>
+    </nav>
+    <div class="side-actions"><button class="btn btn-side" id="side-import">Import CSV</button></div>
+    <div id="cost-box" class="cost-box"></div>
+    <div class="user-box" id="user-box"></div>
+    <div class="sidebar-foot">Sample NGO for the demo</div>
+  </aside>
 
-<style>
-.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;padding:10px max(4vw,16px) 28px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
-.tools input{flex:1 1 160px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:42px}
-.btn{min-height:42px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
-.btn.go{background:var(--route);border-color:var(--route);color:#fff}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.list{list-style:none;margin:0;padding:0;max-height:640px;overflow:auto}
-.lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
-.lead:hover{background:color-mix(in srgb,var(--sea) 40%,transparent)}
-.lead.sel{background:var(--sea)}
-.lead b{font-weight:800}
-.lead .co{color:var(--soft);font-size:14px}
-.lead .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--soft)}
-.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
-.fit{font:800 18px Overpass,sans-serif;white-space:nowrap;text-align:right}
-.over{color:var(--brown);font-weight:600}
-.empty{padding:24px 14px;color:var(--soft)}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.list{max-height:none}}
-</style>
-<main class="main">
-  <section class="card" aria-label="Leads">
-    <div class="tools"><input id="q" type="search" placeholder="Search company, contact or CSR focus" aria-label="Search leads"><button class="btn" id="imp">Import CSV</button></div>
-    <ul class="list" id="list"></ul>
-  </section>
+  <main class="content">
+    <header class="topbar">
+      <h1 id="view-title">All Leads</h1>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </header>
+    <div id="stat-strip" class="stat-strip"></div>
+    <section id="view-root"></section>
+  </main>
+</div>
 
-<style>
-.panel{padding:18px}
-.ph{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:flex-start}
-.ph h2{font-size:clamp(22px,2.4vw,28px);font-weight:800}
-.ph p{margin:4px 0 0;color:var(--soft);font-size:14.5px}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
-.tab{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
-.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:14px}
-.fact{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
-.fact span{display:block;font-size:12.5px;color:var(--soft)}
-.fact b{font:800 18px Overpass,sans-serif;white-space:nowrap}
-.rows{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14.5px}
-.track{height:12px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
-.track i{display:block;height:100%;background:var(--ok)}
-.row.top .track i{background:var(--route)}
-.row em{font-style:normal;font-weight:800;text-align:right}
-.why{margin:12px 0 0;font-size:14.5px}
-.mail{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;color:#13242e}
-.mh{padding:10px 14px;border-bottom:1px solid #d8e2e4;font-size:13.5px;line-height:1.7;background:#f4f8f9}
-.mh b{display:inline-block;width:4.5em;color:#4f6470;font-weight:600}
-.brand{background:#13242e;color:#fff;padding:12px 16px;font-weight:800}
-.mb{padding:16px;font-size:15px}
-.mb p{margin:0 0 10px}
-.sig{color:#4f6470;font-size:14px}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.thread{list-style:none;margin:0;padding:0;border-left:3px solid var(--line);margin-left:6px}
-.thread li{position:relative;padding:0 0 14px 18px}
-.thread li::before{content:"";position:absolute;left:-9px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--panel);border:3px solid var(--line)}
-.thread li.done::before{border-color:var(--ok)}
-.thread li.next::before{border-color:var(--route)}
-.thread b{display:block}
-.thread span{color:var(--soft);font-size:14px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14.5px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
-.toast.show{opacity:1}
-</style>
-  <section class="card panel" id="panel" aria-live="polite"></section>
-</main>
-
-<style>
-.foot{padding:16px max(4vw,16px) 26px;color:var(--soft);font-size:13.5px;border-top:1px solid var(--line)}
-.foot b{color:var(--ink)}
-</style>
-<footer class="foot">Built by <b>Dr Nithin G N</b> for a two-person NGO fundraising team. This public demo uses fictional companies, people and figures; the working version runs on a private server with its own database, per-user Gmail sending, scheduled follow-ups and reply tracking.</footer>
-<div class="toast" id="toast" role="status"></div>
-
-<script>
-{
-const PROG=["Street food vendor training","School health (adolescents)","Diabetes text coaching","Community nutrition (women)"];
-const STAGES=["New","Contacted","Replied","Follow-up","Closed"];
-const L=[
- {id:1,name:"Ananya Rao",title:"Head, CSR",co:"Meridian Foods Ltd",sec:"Packaged foods",focus:"Nutrition, food safety, livelihoods",spend:"₹14.2 cr",states:"Karnataka, Maharashtra",stage:"New",last:null,owner:"Asha",fit:[92,48,40,81]},
- {id:2,name:"Rahul Menon",title:"CSR Manager",co:"Brightline Pharma",sec:"Pharmaceuticals",focus:"Diabetes, primary care, health awareness",spend:"₹22.8 cr",states:"Telangana, Karnataka",stage:"Contacted",last:12,owner:"Ravi",fit:[35,52,94,60]},
- {id:3,name:"Sneha Kulkarni",title:"Foundation Lead",co:"Tarang Steel Foundation",sec:"Metals",focus:"Education, school health, sanitation",spend:"₹31.5 cr",states:"Odisha, Karnataka",stage:"Follow-up",last:6,owner:"Asha",fit:[30,89,45,55]},
- {id:4,name:"Imran Sheikh",title:"VP, Sustainability",co:"Nimbus Retail",sec:"Retail",focus:"Women's health, livelihoods, urban poor",spend:"₹9.6 cr",states:"Maharashtra",stage:"Replied",last:2,owner:"Asha",fit:[74,40,58,86]},
- {id:5,name:"Kavya Iyer",title:"CSR Executive",co:"Orbit Software",sec:"IT services",focus:"Digital health, education",spend:"₹48.0 cr",states:"Karnataka, Tamil Nadu",stage:"New",last:null,owner:"Ravi",fit:[28,63,77,42]},
- {id:6,name:"Deepak Joshi",title:"Head, Community Affairs",co:"Coastal Oils Pvt Ltd",sec:"Edible oils",focus:"Food safety, health of informal workers",spend:"₹6.1 cr",states:"Maharashtra, Gujarat",stage:"Contacted",last:19,owner:"Asha",fit:[88,30,36,64]},
- {id:7,name:"Farah Khan",title:"CSR Lead",co:"Vistara Finance",sec:"Financial services",focus:"Financial inclusion, women, health",spend:"₹17.4 cr",states:"Karnataka",stage:"Closed",last:30,owner:"Ravi",fit:[50,34,46,72]}
-];
-const OPEN={
- 1:"Meridian's CSR report puts food safety and nutrition at the centre of your giving, and street food is where most of Bengaluru's working families eat every day.",
- 2:"Brightline's focus on diabetes and primary care lines up closely with what we do: helping people at risk change daily habits before they need treatment.",
- 3:"Tarang's school health work in Karnataka is close to our own, and we would value a conversation about adolescents and diabetes prevention.",
- 4:"Your work with women in Mumbai's urban settlements is exactly where our community nutrition sessions take place.",
- 5:"Orbit's interest in digital health matches our text-message coaching programme for people at risk of diabetes.",
- 6:"As an edible oil company, Coastal is well placed to support vendors who reuse oil many times a day without knowing the risk.",
- 7:"Vistara's support for women's financial and health security fits our community nutrition work with women's groups."
-};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-let filt=null,sel=1,tab="fit";
-const pri=l=>(l.stage==="New"?0:l.stage==="Follow-up"?1:l.stage==="Replied"?2:l.stage==="Contacted"?3:4)*100-(l.last||0);
-const best=l=>Math.max(...l.fit);
-const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2600)};
-
-function stages(){$("stages").innerHTML=STAGES.map(s=>{const n=L.filter(l=>l.stage===s).length;return `<button class="stage ${!filt||filt===s?"on":""}" data-s="${s}" aria-pressed="${filt===s}"><span class="pin"></span><div class="n">${n}</div><div class="l">${s}</div></button>`}).join("")}
-function list(){const q=$("q").value.trim().toLowerCase();const rows=L.filter(l=>(!filt||l.stage===filt)&&(!q||(l.co+l.name+l.focus).toLowerCase().includes(q))).sort((a,b)=>pri(a)-pri(b));
- $("list").innerHTML=rows.length?rows.map(l=>{const od=l.last!==null&&l.last>10&&l.stage!=="Closed";return `<li class="lead ${l.id===sel?"sel":""}" data-id="${l.id}" tabindex="0"><div><b>${esc(l.co)}</b><div class="co">${esc(l.name)}, ${esc(l.title)}</div></div><div class="fit" title="Best programme fit">${best(l)}<small style="font-size:12px;color:var(--soft)">/100</small></div><div class="meta"><span class="tag">${l.stage}</span><span>${esc(l.focus)}</span><span class="${od?"over":""}">${l.last===null?"Not contacted yet":`Last contact ${l.last} days ago${od?" · overdue":""}`}</span><span>Owner: ${l.owner}</span></div></li>`}).join(""):`<li class="empty">No leads match. Clear the search or pick another stage.</li>`}
-function panel(){const l=L.find(x=>x.id===sel);if(!l){$("panel").innerHTML='<p class="empty">Pick a lead from the list.</p>';return}
- const top=l.fit.indexOf(best(l));
- const head=`<div class="ph"><div><h2>${esc(l.co)}</h2><p>${esc(l.sec)} · ${esc(l.name)}, ${esc(l.title)}</p></div><span class="tag">${l.stage}</span></div>
- <div class="tabs" role="tablist">${[["fit","CSR fit"],["draft","Drafted email"],["thread","Follow-ups"]].map(([k,t])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${tab===k}">${t}</button>`).join("")}</div>`;
- let body="";
- if(tab==="fit"){body=`<div class="facts"><div class="fact"><span>CSR spend (last filing)</span><b>${l.spend}</b></div><div class="fact"><span>States funded</span><b style="font-size:15px;white-space:normal">${esc(l.states)}</b></div><div class="fact"><span>Stated focus</span><b style="font-size:15px;white-space:normal">${esc(l.focus)}</b></div></div>
- <div class="rows">${PROG.map((p,i)=>`<div class="row ${i===top?"top":""}"><span>${p}</span><div class="track"><i style="width:${l.fit[i]}%"></i></div><em>${l.fit[i]}</em></div>`).join("")}</div>
- <p class="why"><b>Best match: ${PROG[top]}.</b> The score compares the company's filed CSR focus areas and states with each programme's theme and location. In the working tool, company data comes from MCA CSR filings and web research, and Claude explains the score in a sentence.</p>`}
- if(tab==="draft"){const me=$("user").value.startsWith("Ravi")?"Ravi":"Asha";body=`<div class="mail"><div class="mh"><b>From</b> ${me} &lt;${me.toLowerCase()}@ngo.example&gt;<br><b>To</b> ${esc(l.name)} &lt;csr@${esc(l.co.split(" ")[0].toLowerCase())}.example&gt;<br><b>Cc</b> partnerships@ngo.example<br><b>Subject</b> ${esc(PROG[top])}: a partnership idea for ${esc(l.co)}</div>
- <div class="brand">Healthy Futures Trust (sample NGO)</div><div class="mb"><p>Dear ${esc(l.name.split(" ")[0])},</p><p>${esc(OPEN[l.id])}</p><p>Our ${esc(PROG[top].toLowerCase())} programme works in ${esc(l.states.split(",")[0])} with local partners, and our last evaluation, published in a peer-reviewed journal, showed clear changes in daily practice.</p><p>Would you have 20 minutes in the next two weeks to talk about whether this fits ${esc(l.co.split(" ")[0])}'s plans for the coming year?</p><p class="sig">Warm regards,<br>${me}<br>Healthy Futures Trust · +91 00000 00000</p></div></div>
- <div class="acts"><button class="btn" data-a="edit">Edit draft</button><button class="btn" data-a="redo">Redraft with Claude</button><button class="btn go" data-a="send">Approve and send</button></div>
- <p class="why">Each person sends from their own inbox with their own signature, so replies come straight back to them. The shared address is copied on everything.</p>`}
- if(tab==="thread"){const s=STAGES.indexOf(l.stage);const it=[["First email",s>=1,"Sent from the owner's Gmail"],["Follow-up 1 (in the same thread)",s>=3,"Sent 5 working days later if no reply"],["Follow-up 2 (in the same thread)",false,"Sent 7 working days after follow-up 1"],["Reply detected",l.stage==="Replied"||l.stage==="Closed","Inbox checked on a schedule; follow-ups stop automatically"]];
- const nx=it.findIndex(x=>!x[1]);body=`<ol class="thread">${it.map((x,i)=>`<li class="${x[1]?"done":i===nx?"next":""}"><b>${x[0]}${x[1]?" ✓":i===nx?" · next":""}</b><span>${x[2]}</span></li>`).join("")}</ol><p class="why">Follow-ups reply inside the original conversation instead of arriving as new cold emails, up to a set number, and stop the moment the prospect writes back.</p>`}
- $("panel").innerHTML=head+body}
-function all(){stages();list();panel()}
-$("stages").addEventListener("click",e=>{const b=e.target.closest(".stage");if(!b)return;filt=filt===b.dataset.s?null:b.dataset.s;all()});
-$("list").addEventListener("click",e=>{const r=e.target.closest(".lead");if(!r)return;sel=+r.dataset.id;all()});
-$("list").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest(".lead");if(r){sel=+r.dataset.id;all()}}});
-$("panel").addEventListener("click",e=>{const t=e.target.closest(".tab");if(t){tab=t.dataset.t;panel();return}
- const a=e.target.closest("[data-a]");if(!a)return;
- if(a.dataset.a==="send"){const l=L.find(x=>x.id===sel);if(l.stage==="New"){l.stage="Contacted";l.last=0}toast("Demo: marked as sent. In the working tool this goes out from your own Gmail.");all()}
- if(a.dataset.a==="redo")toast("Demo: in the working tool, Claude writes a fresh draft from the company's CSR profile.");
- if(a.dataset.a==="edit")toast("Demo: drafts are editable before sending in the working tool.")});
-$("q").addEventListener("input",list);
-$("user").addEventListener("change",panel);
-$("imp").addEventListener("click",()=>toast("Demo: CSV import adds leads and starts background company research."));
-all();
-}
-</script>
+<div id="modal-root"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
