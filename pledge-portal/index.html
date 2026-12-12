@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthy City · Close out your pledge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;450;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- loading / error states -->
+<div class="screen-msg" id="loading">
+  <div class="spin"></div>
+  <p>Loading your pledge…</p>
+</div>
+
+<div class="screen-msg hidden" id="badlink">
+  <img src="assets/logo-main.png" alt="Healthy City Bengaluru" style="height:48px;margin-bottom:8px">
+  <h2>Healthy City Pledge Portal</h2>
+  <p>This is where Healthy City pledge makers share their final report. To open yours, please use the personal link the Healthy City team emailed you. If you've misplaced it, just write back to us and we'll re-send it.</p>
+  <p style="margin-top:6px;font-size:13px;color:var(--ink-soft)">Healthy City team? <a href="admin/" style="color:var(--purple)">Go to the control centre</a>.</p>
+</div>
+
+<!-- main app (hidden until pledge loads) -->
+<div class="app hidden" id="app">
+  <div class="top">
+    <img class="logo" src="assets/logo-main.png" alt="Healthy City Bengaluru">
+    <div class="top-right">
+      <div class="saver"><span class="dot"></span> <span id="savetxt">Saved</span></div>
+      <div style="display:flex;align-items:center;gap:8px;padding-left:16px;border-left:1px solid var(--line)">
+        <span style="font-size:10.5px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace">a program of</span>
+        <img src="assets/logo-org.png" alt="Demo Health NGO" style="height:24px">
+      </div>
+    </div>
+  </div>
+  <div class="rail"><div class="rail-fill" id="rail"></div></div>
+  <div class="stage" id="stage"></div>
+  <div class="pips" id="pips"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/db.js"></script>
+<script>
+const inr = n => (n||0).toLocaleString('en-IN');
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(window._t);window._t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+let PLEDGE=null, SUB=null, st=[], step=0, N=0, TOTAL_STEPS=0, EXTRA={};
+
+function tokenFromURL(){
+  const p=new URLSearchParams(location.search);
+  return p.get('t') || p.get('token');
+}
+
+async function boot(){
+  const token = tokenFromURL();
+  if(!token){ return fail(); }
+  try{
+    PLEDGE = await DB.getPledge(token);
+    SUB = await DB.openSubmission(PLEDGE);
+  }catch(e){ console.error(e); return fail(); }
+
+  N = PLEDGE.commitments.length;
+  TOTAL_STEPS = N + 4; // welcome + N commitments + story&impact + review + done
+  // hydrate saved answers
+  st = PLEDGE.commitments.map((c,i)=>{
+    const a = (SUB.answers && SUB.answers[i]) || {};
+    return { actual:a.actual||0, story:a.story||'', file_url:a.file_url||null, file_name:a.file_name||null, link_url:a.link_url||'' };
+  });
+  // extra story fields live in SUB.extra (jsonb via closing? we store in a dedicated object)
+  EXTRA = (SUB.extra) || { partnerships:'', innovations:'', more_than_pledged:'', consent:false };
+
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  buildSteps();
+  // resume where they left off if already submitted
+  if(SUB.status==='submitted'){ go(N+3); } else { go(0); }
+  restoreInputs();
+}
+function fail(){ document.getElementById('loading').classList.add('hidden'); document.getElementById('badlink').classList.remove('hidden'); }
+
+function buildSteps(){
+  const stage=document.getElementById('stage');
+  const metaHTML=`<div class="meta"><span>Contact&nbsp;<b>${PLEDGE.contact||'-'}</b></span><span>Period&nbsp;<b>2024 to 2026</b></span><span>To report&nbsp;<b>${N} commitments</b></span></div>`;
+  let html=`
+  <div class="step" data-i="0"><div class="step-inner">
+    <div class="eyebrow g">Final report · Edition II</div>
+    <h1 class="big">Welcome back, <em>${PLEDGE.org}</em>. Let's celebrate what you did.</h1>
+    <p class="lede">Two years ago you made a pledge for a healthier Bengaluru. This is not a fresh form to fill. We've brought your own words back, so all you do is tell us how it went, in your voice, at your pace.</p>
+    <div class="recap"><div class="tag">Your 2024 pledge</div><p>${PLEDGE.recap||''}</p></div>
+    ${metaHTML}
+    <div class="actions"><button class="btn btn-primary" onclick="go(1)">Start &nbsp;→</button><span style="font-size:13px;color:var(--ink-soft)">Takes about 5 minutes. Everything saves as you go.</span></div>
+  </div></div>`;
+
+  PLEDGE.commitments.forEach((c,i)=>{
+    html+=`
+    <div class="step" data-i="${i+1}"><div class="step-inner">
+      <div class="eyebrow ${c.mode==='online'?'p':'g'}">Commitment ${i+1} of ${N}</div>
+      <div class="c-head"><div class="c-badge ${c.mode}">${i+1}</div><div><h2>${c.title}</h2><div class="kicker">${c.mode==='online'?'Online campaign':'On-ground activity'}</div></div></div>
+      <div class="said"><span class="lbl">What you pledged</span>${c.said}</div>
+      <div class="duo">
+        <div class="box target"><div class="k">Your goal</div><div class="num">${inr(c.committed)}</div><div class="u">${c.unit}</div></div>
+        <div class="join">→</div>
+        <div class="box"><div class="k">What you reached <span style="color:var(--rose,#c0435f)">*</span></div><input class="achieved-in" id="ain-${i}" inputmode="numeric" placeholder="0" oninput="onAch(${i})"><div class="u">${c.unit}</div></div>
+      </div>
+      <div class="meter"><div class="meter-fill" id="mf-${i}"></div></div>
+      <div class="meter-note" id="mn-${i}"></div>
+      <div class="field">
+        <label>Tell the story in a line or two</label>
+        <div class="prompt">${c.prompt||''}</div>
+        <textarea id="story-${i}" placeholder="In your own words. No wrong answers here." oninput="onStory(${i})"></textarea>
+      </div>
+      <div class="drop" id="drop-${i}" onclick="document.getElementById('file-${i}').click()">
+        <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+        <div class="t"><strong id="dt-${i}">Add a photo or document (optional)</strong><span id="ds-${i}">Pictures, a short report, a screenshot, an attendance list</span></div>
+        <input type="file" id="file-${i}" style="display:none" onchange="onFile(${i},this)">
+      </div>
+      <div class="linkrow field" style="margin-top:16px">
+        <label>Have a video or a big folder? Paste a link instead</label>
+        <div class="hint" style="margin-bottom:8px">A YouTube, Google Drive or Instagram link works. Better than uploading large videos.</div>
+        <input type="url" id="link-${i}" placeholder="https://…" oninput="onLink(${i})">
+      </div>
+      <div class="step-nav"><button class="btn btn-ghost" onclick="go(${i})">← Back</button><button class="btn btn-primary" onclick="nextFromCommit(${i})">${i+1<N?'Next commitment':'Continue'} &nbsp;→</button></div>
+    </div></div>`;
+  });
+
+  // STORY & IMPACT step (optional)
+  html+=`
+  <div class="step" data-i="${N+1}"><div class="step-inner">
+    <div class="eyebrow p">Your story & impact</div>
+    <h1 class="big">The story behind the numbers.</h1>
+    <p class="lede">Two quick things we do need: one story of what worked, and a photo or document as proof. The rest is optional. This is what we celebrate on the Healthy City Impact Wall.</p>
+
+    <div class="field" style="margin-top:24px">
+      <label>Partnerships that helped</label>
+      <div class="prompt">Which partners supported you, and how did they contribute? (Partner organisations, nature of support, what they made possible.)</div>
+      <textarea id="ex-partnerships" placeholder="e.g. Christ University hosted our Run in Red and mobilised 300 students…" oninput="onExtra()"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Innovations, best practices or a success story <span style="color:var(--rose,#c0435f)">*</span></label>
+      <div class="prompt">Share at least one: an innovation, something that worked really well, or a story that shows your impact. More than one is welcome too.</div>
+      <textarea id="ex-innovations" placeholder="e.g. We built a WhatsApp reminder flow that doubled follow-up visits. One vendor told us…" oninput="onExtra()"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Did you do more than you pledged?</label>
+      <div class="prompt">If you changed your pledge along the way, or did extra beyond what you committed to, tell us here.</div>
+      <textarea id="ex-more" placeholder="Optional. Anything extra or different from the original pledge." oninput="onExtra()"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Photos, videos, or supporting evidence <span style="color:var(--rose,#c0435f)">*</span></label>
+      <div class="prompt">Please add at least one: a photo, case study, testimonial, report or media article. Upload a file, or paste a link to a folder or video.</div>
+      <div class="drop" id="ex-drop" onclick="document.getElementById('ex-file').click()">
+        <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+        <div class="t"><strong id="ex-dt">Add a photo or file</strong><span id="ex-ds">Photographs, a case study, a report, testimonials</span></div>
+        <input type="file" id="ex-file" style="display:none" onchange="onExtraFile(this)">
+      </div>
+      <div class="linkrow field" style="margin-top:12px">
+        <label>Or paste a link (video, Drive folder, media article)</label>
+        <input type="url" id="ex-link" placeholder="https://…" oninput="onExtra()">
+      </div>
+    </div>
+
+    <div class="step-nav"><button class="btn btn-ghost" onclick="go(${N})">← Back</button><button class="btn btn-primary" onclick="nextFromStory()">Review &nbsp;→</button></div>
+  </div></div>`;
+
+  // REVIEW step
+  html+=`
+  <div class="step" data-i="${N+2}"><div class="step-inner">
+    <div class="eyebrow o">Almost done</div>
+    <h1 class="big">Here's everything, ${PLEDGE.org}.</h1>
+    <p class="lede">A quick look before it reaches the Healthy City team. Tap any line to change it.</p>
+    <div class="rev-list" id="revlist"></div>
+    <div class="field" style="margin-top:26px">
+      <label>Anything else you'd like us to know?</label>
+      <div class="prompt">Optional. Whether you'd like to renew this pledge for Edition III, or anything you need from the Healthy City team.</div>
+      <textarea id="closing" placeholder="Optional, but we'd genuinely love to hear it." oninput="onClosing()"></textarea>
+    </div>
+
+    <div class="consent" id="consent-box" style="margin-top:22px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start;cursor:pointer" onclick="toggleConsent()">
+      <div id="consent-check" style="width:22px;height:22px;border-radius:6px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;transition:.15s;margin-top:1px"></div>
+      <div style="font-size:13.5px;color:var(--ink);line-height:1.5">I'm happy for Healthy City to use the photos, stories and materials we've shared here to celebrate this work publicly, including on the Impact Wall, in reports, and on social media. We confirm we have the right to share them.</div>
+    </div>
+
+    <div class="step-nav"><button class="btn btn-ghost" onclick="go(${N+1})">← Back</button><button class="btn btn-purple" id="submitbtn" onclick="submitReport()">Submit final report ✓</button></div>
+  </div></div>`;
+
+  // DONE step
+  html+=`
+  <div class="step" data-i="${N+3}"><div class="step-inner"><div class="done-wrap">
+    <div class="seal">✓</div>
+    <h1>Pledge closed. Thank you.</h1>
+    <p>Your final report is with the Healthy City team.</p>
+    <p>We'll be in touch about featuring your impact on the public Impact Wall, and about carrying this forward into Edition III.</p>
+    <div class="partners-foot"><div class="cap">An initiative for a healthy Bengaluru by</div><img src="assets/logo-partners.png" alt="Healthy City partners"></div>
+  </div></div></div>`;
+
+  stage.innerHTML=html;
+  const pips=document.getElementById('pips'); pips.innerHTML='';
+  for(let i=0;i<TOTAL_STEPS-1;i++){const d=document.createElement('div');d.className='pip';d.id='pip-'+i;pips.appendChild(d);}
+}
+
+function restoreInputs(){
+  PLEDGE.commitments.forEach((c,i)=>{
+    if(st[i].actual){ document.getElementById('ain-'+i).value=inr(st[i].actual); paintMeter(i); }
+    if(st[i].story) document.getElementById('story-'+i).value=st[i].story;
+    if(st[i].link_url) document.getElementById('link-'+i).value=st[i].link_url;
+    if(st[i].file_url){ markFile(i, st[i].file_name); }
+  });
+  if(SUB.closing) document.getElementById('closing').value=SUB.closing;
+  // restore extra story fields
+  if(EXTRA.partnerships) document.getElementById('ex-partnerships').value=EXTRA.partnerships;
+  if(EXTRA.innovations) document.getElementById('ex-innovations').value=EXTRA.innovations;
+  if(EXTRA.more_than_pledged) document.getElementById('ex-more').value=EXTRA.more_than_pledged;
+  if(EXTRA.link_url) document.getElementById('ex-link').value=EXTRA.link_url;
+  if(EXTRA.file_url){ const drop=document.getElementById('ex-drop'); drop.classList.add('has'); document.getElementById('ex-dt').textContent=EXTRA.file_name||'File added'; document.getElementById('ex-ds').textContent='Added. Tap to replace.'; }
+  paintConsent();
+}
+
+function paintMeter(i){
+  const c=PLEDGE.commitments[i], v=st[i].actual;
+  const pct=Math.min(100,Math.round(v/c.committed*100));
+  document.getElementById('mf-'+i).style.width=pct+'%';
+  const n=document.getElementById('mn-'+i);
+  if(!v){n.textContent='';n.classList.remove('win');}
+  else if(v>=c.committed){n.innerHTML=`You hit your goal. <b>${Math.round(v/c.committed*100)}%</b> of what you pledged.`;n.classList.add('win');}
+  else{n.innerHTML=`<b>${pct}%</b> of your ${inr(c.committed)} goal. Every bit counts.`;n.classList.remove('win');}
+}
+
+function onAch(i){
+  const el=document.getElementById('ain-'+i);
+  const v=parseInt((el.value||'').replace(/[^0-9]/g,''),10)||0;
+  el.value=v?inr(v):''; st[i].actual=v; paintMeter(i); scheduleSave();
+}
+function onStory(i){ st[i].story=document.getElementById('story-'+i).value; scheduleSave(); }
+function onLink(i){ st[i].link_url=document.getElementById('link-'+i).value; scheduleSave(); }
+function onClosing(){ scheduleSave(); }
+
+async function onFile(i, input){
+  const f=input.files[0]; if(!f) return;
+  if(f.size > 25*1024*1024){ toast("That file is over 25 MB. For big videos, paste a link below instead."); input.value=''; return; }
+  const drop=document.getElementById('drop-'+i); drop.classList.add('up');
+  document.getElementById('dt-'+i).textContent='Uploading…';
+  try{
+    const res=await DB.uploadEvidence(PLEDGE.token, i, f);
+    st[i].file_url=res.url; st[i].file_name=res.name;
+    markFile(i,res.name); scheduleSave();
+  }catch(e){ console.error(e); toast("Upload didn't go through. Please try again."); document.getElementById('dt-'+i).textContent='Add a photo or document (optional)'; }
+  drop.classList.remove('up');
+}
+function markFile(i,name){
+  const drop=document.getElementById('drop-'+i); drop.classList.add('has');
+  document.getElementById('dt-'+i).textContent=name;
+  document.getElementById('ds-'+i).textContent='Added. Tap to replace.';
+}
+
+function renderReview(){
+  const rl=document.getElementById('revlist'); if(!rl)return;
+  rl.innerHTML=PLEDGE.commitments.map((c,i)=>`
+    <div class="rev-item"><div class="rnum">${i+1}</div>
+      <div class="rmid"><div class="rt">${c.title}</div><div class="rs">${st[i].story?st[i].story.slice(0,64)+(st[i].story.length>64?'…':''):'No story added yet'}</div></div>
+      <div class="rval">${inr(st[i].actual)}<small>of ${inr(c.committed)} ${c.unit}</small></div>
+      <button class="rev-edit" onclick="go(${i+1})">Edit</button></div>`).join('');
+}
+
+function go(target){
+  step=target;
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('active',+s.dataset.i===step));
+  const prog=Math.min(step,TOTAL_STEPS-1)/(TOTAL_STEPS-1)*100;
+  document.getElementById('rail').style.width=prog+'%';
+  document.querySelectorAll('.pip').forEach((p,idx)=>{p.classList.toggle('done',idx<step);p.classList.toggle('current',idx===step);});
+  if(step===N+2) renderReview();
+  const active=document.querySelector('.step.active'); if(active) active.scrollTop=0;
+}
+
+// require a number before leaving a commitment step
+function nextFromCommit(i){
+  if(!st[i].actual || st[i].actual<=0){
+    const el=document.getElementById('ain-'+i);
+    el.style.borderBottomColor='var(--rose,#c0435f)';
+    el.focus();
+    toast('Please enter the number you reached before continuing.');
+    return;
+  }
+  go(i+2 <= N ? i+2 : N+1); // next commitment, or the story step after the last
+}
+
+// extra story fields
+function onExtra(){
+  EXTRA.partnerships=(document.getElementById('ex-partnerships')||{}).value||'';
+  EXTRA.innovations=(document.getElementById('ex-innovations')||{}).value||'';
+  EXTRA.more_than_pledged=(document.getElementById('ex-more')||{}).value||'';
+  EXTRA.link_url=(document.getElementById('ex-link')||{}).value||'';
+  scheduleSave();
+}
+
+// the two required things: a story (text) AND some evidence (file or link)
+function storyMissing(){
+  const hasStory = (EXTRA.innovations||'').trim().length>0;
+  const hasEvidence = !!EXTRA.file_url || (EXTRA.link_url||'').trim().length>0;
+  return { hasStory, hasEvidence, ok: hasStory && hasEvidence };
+}
+function nextFromStory(){
+  const v=storyMissing();
+  if(!v.ok){
+    if(!v.hasStory){
+      const el=document.getElementById('ex-innovations');
+      el.style.borderColor='var(--rose,#c0435f)'; el.focus();
+      toast('Please share at least one innovation or success story.');
+      return;
+    }
+    if(!v.hasEvidence){
+      document.getElementById('ex-drop').style.borderColor='var(--rose,#c0435f)';
+      const el=document.getElementById('ex-link'); el.style.borderColor='var(--rose,#c0435f)';
+      document.getElementById('ex-drop').scrollIntoView({behavior:'smooth',block:'center'});
+      toast('Please add a photo or document, or paste a link.');
+      return;
+    }
+  }
+  go(N+2);
+}
+async function onExtraFile(input){
+  const f=input.files[0]; if(!f) return;
+  if(f.size > 25*1024*1024){ toast('That file is over 25 MB. Please paste a link instead.'); input.value=''; return; }
+  document.getElementById('ex-dt').textContent='Uploading…';
+  try{
+    const res=await DB.uploadEvidence(PLEDGE.token, 'extra', f);
+    EXTRA.file_url=res.url; EXTRA.file_name=res.name;
+    const drop=document.getElementById('ex-drop'); drop.classList.add('has');
+    document.getElementById('ex-dt').textContent=res.name;
+    document.getElementById('ex-ds').textContent='Added. Tap to replace.';
+    scheduleSave();
+  }catch(e){ console.error(e); toast("Upload didn't go through. Please try again."); document.getElementById('ex-dt').textContent='Add a photo or file'; }
+}
+function toggleConsent(){
+  EXTRA.consent=!EXTRA.consent;
+  paintConsent();
+  scheduleSave();
+}
+function paintConsent(){
+  const box=document.getElementById('consent-check'); if(!box)return;
+  if(EXTRA.consent){ box.style.background='var(--green)'; box.style.borderColor='var(--green)'; box.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'; }
+  else { box.style.background='transparent'; box.style.borderColor='var(--line)'; box.innerHTML=''; }
+}
+
+let saveTimer=null;
+function scheduleSave(){
+  setSaving();
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(doSave, 700);
+}
+function setSaving(){
+  const s=document.querySelector('.saver');
+  s.querySelector('.dot').style.background='var(--orange)';
+  document.getElementById('savetxt').textContent='Saving…';
+}
+async function doSave(status){
+  const answers=st.map(a=>({actual:a.actual,story:a.story,file_url:a.file_url,file_name:a.file_name,link_url:a.link_url}));
+  const closing=(document.getElementById('closing')||{}).value||SUB.closing||'';
+  try{
+    await DB.saveAnswers(PLEDGE.token, answers, closing, status || (SUB.status==='submitted'?'submitted':'partial'), EXTRA);
+    const s=document.querySelector('.saver');
+    s.querySelector('.dot').style.background='var(--green)';
+    document.getElementById('savetxt').textContent='Saved';
+  }catch(e){ console.error(e); document.getElementById('savetxt').textContent='Save failed'; }
+}
+
+async function submitReport(){
+  // require every commitment to have a number
+  const missing=st.findIndex(a=>!a.actual || a.actual<=0);
+  if(missing>=0){ toast('Please fill the number reached for every commitment first.'); go(missing+1); return; }
+  // require the story + evidence
+  const v=storyMissing();
+  if(!v.ok){
+    toast(!v.hasStory ? 'Please share at least one innovation or success story.' : 'Please add a photo or document, or paste a link.');
+    go(N+1);
+    setTimeout(()=>{ if(!v.hasStory){document.getElementById('ex-innovations').style.borderColor='var(--rose,#c0435f)';} else {document.getElementById('ex-drop').style.borderColor='var(--rose,#c0435f)';document.getElementById('ex-link').style.borderColor='var(--rose,#c0435f)';} },450);
+    return;
+  }
+  if(!EXTRA.consent){
+    const box=document.getElementById('consent-box');
+    box.style.borderColor='var(--rose,#c0435f)';
+    box.scrollIntoView({behavior:'smooth',block:'center'});
+    toast('Please tick the consent box so we can celebrate your work.');
+    return;
+  }
+  const btn=document.getElementById('submitbtn'); btn.disabled=true; btn.textContent='Submitting…';
+  await doSave('submitted');
+  SUB.status='submitted';
+  go(N+3);
+}
+
+boot();
+</script>
+<script src="assets/demo.js"></script>
+</body>
+</html>

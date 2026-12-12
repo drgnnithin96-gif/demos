@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthy City · Pledge Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;450;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+  body{overflow-y:auto}
+  .home-top{background:#fff;border-bottom:1px solid var(--line);padding:16px 30px;display:flex;align-items:center;justify-content:space-between}
+  .home-top img{height:34px}
+  .home-top .lockbtn{font-size:12px;color:var(--ink-soft);border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px}
+  .home-top .lockbtn:hover{border-color:var(--purple);color:var(--purple)}
+  .home-hero{max-width:1000px;margin:0 auto;padding:52px 26px 20px}
+  .home-hero .eyebrow{color:var(--orange)}
+  .home-hero h1{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.02em;margin-bottom:14px;max-width:20ch}
+  .home-hero h1 em{font-style:normal;color:var(--green)}
+  .home-hero p{font-size:16.5px;color:var(--ink-soft);max-width:58ch}
+  .snapshot{max-width:1000px;margin:30px auto 0;padding:0 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .snap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+  .snap .n{font-family:'Fraunces',serif;font-weight:600;font-size:30px;line-height:1;letter-spacing:-.02em}
+  .snap .l{font-size:12px;color:var(--ink-soft);margin-top:7px}
+  .snap.a .n{color:var(--green-deep)} .snap.b .n{color:var(--orange)} .snap.c .n{color:var(--ink-soft)} .snap.d .n{color:var(--purple)}
+  .tools{max-width:1000px;margin:36px auto 0;padding:0 26px}
+  .tools h2{font-family:'Fraunces',serif;font-weight:500;font-size:22px;margin-bottom:4px}
+  .tools .sub{font-size:14px;color:var(--ink-soft);margin-bottom:20px}
+  .tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .tool-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:26px 24px;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s;position:relative;overflow:hidden}
+  .tool-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px}
+  .tool-card:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(40,30,50,.04),0 22px 50px -22px rgba(40,30,50,.3)}
+  .tool-card.dash::before{background:var(--purple)}
+  .tool-card.intake::before{background:var(--orange)}
+  .tool-card.wall::before{background:var(--green)}
+  .tool-ic{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+  .tool-card.dash .tool-ic{background:#f4e9f6;color:var(--purple)}
+  .tool-card.intake .tool-ic{background:#fdf0e1;color:var(--orange)}
+  .tool-card.wall .tool-ic{background:#e2f7ee;color:var(--green-deep)}
+  .tool-card h3{font-family:'Fraunces',serif;font-size:20px;font-weight:600;margin-bottom:7px}
+  .tool-card p{font-size:13.5px;color:var(--ink-soft);line-height:1.5;flex:1}
+  .tool-card .go{margin-top:16px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .tool-card.dash .go{color:var(--purple)}
+  .tool-card.intake .go{color:var(--orange)}
+  .tool-card.wall .go{color:var(--green-deep)}
+  .home-foot{max-width:1000px;margin:50px auto 0;padding:34px 26px 60px;border-top:1px solid var(--line);text-align:center}
+  .home-foot .cap{font-size:11.5px;color:var(--ink-soft);margin-bottom:14px;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+  .home-foot img{height:44px;margin:0 auto;opacity:.95}
+  @media (max-width:640px){.snapshot{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="card">
+    <img src="../assets/logo-main.png" alt="Healthy City">
+    <h2>Pledge Portal</h2>
+    <p>Enter the team password to open the control centre.</p>
+    <div class="err" id="gate-err"></div>
+    <input type="password" id="gate-pw" placeholder="Team password" onkeydown="if(event.key==='Enter')tryLogin()">
+    <button class="btn btn-purple" style="width:100%" onclick="tryLogin()">Enter</button>
+    <p style="margin-top:16px;font-size:12px">Are you an organisation with a pledge link? Use the personal link the Healthy City team emailed you.</p>
+  </div>
+</div>
+
+<div id="home" class="hidden">
+  <div class="home-top">
+    <img src="../assets/logo-main.png" alt="Healthy City Bengaluru">
+    <div style="display:flex;align-items:center;gap:18px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <span style="font-size:11px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;letter-spacing:.03em">a program of</span>
+        <img src="../assets/logo-org.png" alt="Demo Health NGO" style="height:26px">
+      </div>
+      <button class="lockbtn" onclick="logout()">Lock</button>
+    </div>
+  </div>
+
+  <div class="home-hero">
+    <div class="eyebrow o">Technical team control centre · Edition II</div>
+    <h1>Everything you need to run the <em>Healthy City</em> pledge closeout.</h1>
+    <p>Track who has reported, add new organisations from their pledge documents, and showcase the impact publicly. All in one place.</p>
+  </div>
+
+  <div class="snapshot" id="snapshot">
+    <div class="snap a"><div class="n" id="s-sub">–</div><div class="l">Reports submitted</div></div>
+    <div class="snap b"><div class="n" id="s-par">–</div><div class="l">In progress</div></div>
+    <div class="snap c"><div class="n" id="s-no">–</div><div class="l">Not opened</div></div>
+    <div class="snap d"><div class="n" id="s-rate">–</div><div class="l">Completion rate</div></div>
+  </div>
+
+  <div class="tools">
+    <h2>Your tools</h2>
+    <div class="sub">Pick where you want to go.</div>
+    <div class="tool-grid">
+      <a class="tool-card dash" href="dashboard.html">
+        <div class="tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></div>
+        <h3>Dashboard</h3>
+        <p>See every organisation's status, copy their private links, send reminders, and read submitted reports.</p>
+        <div class="go">Open dashboard &rarr;</div>
+      </a>
+      <a class="tool-card intake" href="intake.html">
+        <div class="tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <h3>Add an organisation</h3>
+        <p>Upload a pledge document and we'll draft the commitments, then hand you a private reporting link to send.</p>
+        <div class="go">Open intake tool &rarr;</div>
+      </a>
+      <a class="tool-card wall" href="../wall.html" target="_blank">
+        <div class="tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div>
+        <h3>Impact Wall</h3>
+        <p>The public showcase of every pledge delivered. Share the link, and it grows as organisations submit.</p>
+        <div class="go">View Impact Wall &#8599;</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="home-foot">
+    <div class="cap">An initiative for a healthy Bengaluru by</div>
+    <img src="../assets/logo-partners.png" alt="Healthy City partners" style="height:44px;margin:0 auto">
+  </div>
+</div>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/db.js"></script>
+<script>
+function tryLogin(){
+  if(document.getElementById('gate-pw').value===window.AC_CONFIG.ADMIN_PASSWORD){
+    sessionStorage.setItem('ac_admin','1'); show();
+  } else document.getElementById('gate-err').textContent='That password did not match.';
+}
+function logout(){ sessionStorage.removeItem('ac_admin'); location.reload(); }
+function show(){
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  loadSnapshot();
+}
+if(sessionStorage.getItem('ac_admin')==='1') show();
+async function loadSnapshot(){
+  try{
+    const data=await DB.allForDashboard();
+    const statusOf=d=>d.sub?d.sub.status:'not_opened';
+    const sub=data.filter(d=>statusOf(d)==='submitted').length;
+    const par=data.filter(d=>statusOf(d)==='partial').length;
+    const no=data.filter(d=>statusOf(d)==='not_opened').length;
+    const total=data.length||1;
+    document.getElementById('s-sub').textContent=sub;
+    document.getElementById('s-par').textContent=par;
+    document.getElementById('s-no').textContent=no;
+    document.getElementById('s-rate').textContent=Math.round(sub/total*100)+'%';
+  }catch(e){ console.error(e); }
+}
+</script>
+<script src="../assets/demo.js"></script>
+</body>
+</html>

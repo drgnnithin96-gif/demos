@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools I have built: live demos | Dr Nithin G N</title>
+<!--
+VOICE: plain first person, a practitioner showing working tools to a hiring manager. Short, concrete, no hype.
+IDEA: a field notebook index. Each tool is one card: the problem it fixed, what it does, what to try.
+-->
+<style>
+:root{--paper:#f6f3ec;--ink:#1d2b2a;--soft:#5b6866;--line:#ddd6c8;--card:#fffdf8;--accent:#1f6f5c;--accent2:#b5532e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--accent)}
+header{max-width:1080px;margin:0 auto;padding:56px 24px 24px}
+.kicker{font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}
+h1{font:600 clamp(30px,4.6vw,46px)/1.12 Georgia,"Times New Roman",serif;margin:14px 0 14px;max-width:20ch}
+.lede{max-width:64ch;color:var(--soft);font-size:17px;margin:0}
+.note{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--soft)}
+.note span{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px}
+main{max-width:1080px;margin:0 auto;padding:12px 24px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;display:flex;flex-direction:column}
+.num{font:700 12px/1 ui-monospace,Menlo,monospace;color:var(--soft);letter-spacing:.08em}
+.card h2{font:600 22px/1.25 Georgia,serif;margin:8px 0 6px}
+.used{font-size:13.5px;color:var(--accent2);font-weight:600;margin:0 0 10px}
+.card p{margin:0 0 10px;font-size:15px}
+.try{font-size:14px;color:var(--soft);border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+.try b{color:var(--ink)}
+.go{display:inline-block;margin-top:14px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 16px;border-radius:8px;align-self:flex-start}
+.go:hover{background:#174f42}
+.links{margin-top:8px;font-size:13.5px}
+footer{max-width:1080px;margin:0 auto;padding:18px 24px 40px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Working demos</div>
+  <h1>Tools I built for programme, fundraising and field work</h1>
+  <p class="lede">I am a public health professional, not a software engineer. When our teams lost time to spreadsheets, WhatsApp photos and copy-paste emails, I built small tools to fix that. These are public copies you can click through.</p>
+  <div class="note"><span>All names, places and numbers are made up</span><span>Nothing you type leaves your browser</span><span>No sign-in needed</span></div>
+</header>
+
+<main>
+  <article class="card">
+    <div class="num">01</div>
+    <h2>CSR outreach tool</h2>
+    <p class="used">Used by our two-person fundraising team</p>
+    <p>Pulls company CSR data from public filings, scores how well each company fits our programmes, drafts a tailored email for each one, sends from each person's own Gmail and follows up in the same thread until the company replies.</p>
+    <div class="try"><b>Try:</b> open a high-priority lead, read the fit scores and the drafted email, then look at the follow-up thread.</div>
+    <a class="go" href="csr-outreach/">Open demo</a>
+  </article>
+
+  <article class="card">
+    <div class="num">02</div>
+    <h2>Programme monitoring suite</h2>
+    <p class="used">Replaced WhatsApp photo reporting for field teams</p>
+    <p>A management dashboard across programmes, a school health session tracker, a street food vendor training tracker (screening, follow-up visits, stall checklist) and a funder page. Field apps check location, timing gaps and duplicate photos before a manager reviews.</p>
+    <div class="try"><b>Try:</b> the dashboard first, then a field app with sample PIN <b>1234</b>.</div>
+    <a class="go" href="monitoring-suite/">Open demo</a>
+    <div class="links"><a href="monitoring-suite/schooltrack/dashboard/">School tracker</a> · <a href="monitoring-suite/sfvt/dashboard/">Vendor training</a> · <a href="monitoring-suite/funders/sample/">Funder page</a></div>
+  </article>
+
+  <article class="card">
+    <div class="num">03</div>
+    <h2>Pledge closeout portal</h2>
+    <p class="used">Built to close out a city-wide health pledge campaign</p>
+    <p>Each organisation that made a health pledge gets its own link to report what it did, with evidence. The team sees who has submitted, who is stuck and who needs a reminder, and can export one consolidated report. A public wall shows the results.</p>
+    <div class="try"><b>Try:</b> the control centre, then fill in an organisation's report form, then check the impact wall.</div>
+    <a class="go" href="pledge-portal/admin/">Open demo</a>
+    <div class="links"><a href="pledge-portal/index.html?t=sunrise-hospital">Report form</a> · <a href="pledge-portal/wall.html">Impact wall</a></div>
+  </article>
+
+  <article class="card">
+    <div class="num">04</div>
+    <h2>Card vote capture</h2>
+    <p class="used">For quiz-style checks in community nutrition sessions</p>
+    <p>Participants raise A, B, C or D cards to answer questions before and after a session series. The phone guides the facilitator to a clear shot, blurs faces, tags each photo with the session and question, warns about missing questions and packs everything into one file for analysis. Works offline.</p>
+    <div class="try"><b>Try:</b> fill in the session details, pick a question and take a quick photo.</div>
+    <a class="go" href="card-vote/">Open demo</a>
+  </article>
+
+  <article class="card">
+    <div class="num">05</div>
+    <h2>Live scoring for a cooking challenge</h2>
+    <p class="used">Used at a healthy cooking competition with college teams</p>
+    <p>Each judge scores teams on taste, nutrition, portion, presentation and innovation from their phone. No judge sees another's marks. The organiser watches a live leaderboard, locks the first round, picks finalists and exports the results.</p>
+    <div class="try"><b>Try:</b> sign in as a judge with PIN <b>1111</b>, score a team, then sign in as organiser with PIN <b>9999</b>.</div>
+    <a class="go" href="cooking-scoring/">Open demo</a>
+  </article>
+
+  <article class="card">
+    <div class="num">06</div>
+    <h2>Sales outreach CRM</h2>
+    <p class="used">Built for a startup's business development work</p>
+    <p>Leads move through a pipeline with reminders on day 5, 10 and 28. Sector-matched email templates fill in themselves, and a lead finder suggests companies and contacts to add.</p>
+    <div class="try"><b>Try:</b> check the overdue reminders, open the pipeline, then search in Find Leads and reveal an email.</div>
+    <a class="go" href="sales-crm/">Open demo</a>
+  </article>
+</main>
+
+<footer>Dr Nithin G N · Public health, Bengaluru · <a href="https://www.linkedin.com/in/dr-nithin-g-n-868808218/">LinkedIn</a>. The real versions of these tools hold programme data and are not public. Happy to walk through any of them on a call.</footer>
+</body>
+</html>

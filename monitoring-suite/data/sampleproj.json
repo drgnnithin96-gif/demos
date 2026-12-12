@@ -1,0 +1,230 @@
+{
+ "project": {
+  "id": "sampleproj",
+  "name": "Healthy Neighbourhoods (sample project)",
+  "tagline": "A sample donor-funded project",
+  "place": "Sample ward, Mumbai",
+  "funder": "Sample CSR funder",
+  "start": "2026-09-01",
+  "end": "2027-03-31"
+ },
+ "sample": true,
+ "indicators": [
+  {
+   "comp": "Healthy Schools Program",
+   "name": "Schools in the program",
+   "unit": "schools",
+   "target": 3,
+   "achieved": 3
+  },
+  {
+   "comp": "Healthy Schools Program",
+   "name": "Students reached",
+   "unit": "students",
+   "target": 0,
+   "achieved": 240
+  },
+  {
+   "comp": "Nutrition outreach",
+   "name": "Women and adolescents reached",
+   "unit": "people",
+   "target": 800,
+   "achieved": 420
+  },
+  {
+   "comp": "Nutrition outreach",
+   "name": "Community sessions held",
+   "unit": "sessions",
+   "target": 30,
+   "achieved": 16
+  },
+  {
+   "comp": "Nutrition outreach",
+   "name": "Follow-up group discussions",
+   "unit": "discussions",
+   "target": 12,
+   "achieved": 5
+  },
+  {
+   "comp": "mDiabetes",
+   "name": "People enrolled in mDiabetes",
+   "unit": "people",
+   "target": 4000,
+   "achieved": 1850
+  },
+  {
+   "comp": "Street food vendor training",
+   "name": "Vendors trained",
+   "unit": "vendors",
+   "target": 60,
+   "achieved": 22
+  },
+  {
+   "comp": "Street food vendor training",
+   "name": "Stall monitoring visits",
+   "unit": "visits",
+   "target": 60,
+   "achieved": 14
+  }
+ ],
+ "updates": [
+  {
+   "date": "2026-10-15",
+   "text": "Sample update: community sessions are running in three localities, with short pre and post questionnaires."
+  },
+  {
+   "date": "2026-11-10",
+   "text": "Sample update: school sessions resumed after the exam break."
+  }
+ ],
+ "datasets": [
+  {
+   "id": "d-sample1",
+   "title": "Knowledge before and after the session",
+   "labelName": "Session",
+   "type": "bar",
+   "labels": [
+    "S001",
+    "S002",
+    "S003",
+    "S004",
+    "S005",
+    "S006"
+   ],
+   "series": [
+    {
+     "name": "Before, % correct",
+     "values": [
+      52,
+      48,
+      57,
+      55,
+      50,
+      61
+     ]
+    },
+    {
+     "name": "After, % correct",
+     "values": [
+      81,
+      79,
+      86,
+      84,
+      77,
+      88
+     ]
+    }
+   ],
+   "show": "sampleproj"
+  },
+  {
+   "id": "d-sample2",
+   "title": "mDiabetes enrolments, running total",
+   "labelName": "Week",
+   "type": "line",
+   "labels": [
+    "1 Sep",
+    "8 Sep",
+    "15 Sep",
+    "22 Sep",
+    "29 Sep",
+    "6 Oct"
+   ],
+   "series": [
+    {
+     "name": "People enrolled",
+     "values": [
+      0,
+      180,
+      420,
+      760,
+      1120,
+      1460
+     ]
+    }
+   ],
+   "show": "sampleproj"
+  }
+ ],
+ "tools": {
+  "schools": [
+   {
+    "name": "Sample school 1",
+    "id": "DEMO-SCH-01",
+    "classes": [
+     {
+      "id": "6A",
+      "enrol": 44,
+      "acts": [
+       "v",
+       "v",
+       "v",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     },
+     {
+      "id": "6B",
+      "enrol": 41,
+      "acts": [
+       "v",
+       "v",
+       "p",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     }
+    ],
+    "reach": 85,
+    "enrol": 85,
+    "sessions": 5
+   },
+   {
+    "name": "Sample school 2",
+    "id": "DEMO-SCH-02",
+    "classes": [
+     {
+      "id": "6A",
+      "enrol": 38,
+      "acts": [
+       "v",
+       "v",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     }
+    ],
+    "reach": 38,
+    "enrol": 38,
+    "sessions": 2
+   }
+  ],
+  "vendors": {
+   "registered": 14,
+   "attended": 8,
+   "screened": 7,
+   "trained": 8,
+   "visit1": 5,
+   "visit2": 0,
+   "visit3": 0,
+   "visits": 5
+  }
+ },
+ "publishedAt": "2026-11-05T09:38:15.593865Z"
+}

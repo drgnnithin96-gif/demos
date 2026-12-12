@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthy City · Impact Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;450;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  body{overflow-y:auto}
+  .wall-top{background:#fff;border-bottom:1px solid var(--line);padding:16px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+  .wall-top img{height:34px}
+  .wall-top .live{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--green-deep);background:#e2f7ee;padding:5px 12px;border-radius:20px;display:flex;align-items:center;gap:7px}
+  .wall-top .live i{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .hero-wall{max-width:1080px;margin:0 auto;padding:60px 26px 30px;text-align:center}
+  .hero-wall .eyebrow{justify-content:center;color:var(--orange)}
+  .hero-wall h1{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.02em;color:var(--ink);margin:0 auto 18px;max-width:16ch}
+  .hero-wall h1 em{font-style:normal;color:var(--green)}
+  .hero-wall p{font-size:17px;color:var(--ink-soft);max-width:56ch;margin:0 auto}
+
+  /* headline totals */
+  .totals{max-width:1080px;margin:34px auto 0;padding:0 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .total-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 24px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden}
+  .total-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px}
+  .total-card:nth-child(1)::before{background:var(--green)}
+  .total-card:nth-child(2)::before{background:var(--purple)}
+  .total-card:nth-child(3)::before{background:var(--orange)}
+  .total-card .big-n{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(34px,5vw,50px);line-height:1;letter-spacing:-.02em}
+  .total-card:nth-child(1) .big-n{color:var(--green-deep)}
+  .total-card:nth-child(2) .big-n{color:var(--purple)}
+  .total-card:nth-child(3) .big-n{color:var(--orange)}
+  .total-card .lbl{font-size:13.5px;color:var(--ink-soft);margin-top:10px}
+
+  .wall-section{max-width:1080px;margin:52px auto 0;padding:0 26px}
+  .wall-section .sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:8px}
+  .wall-section .sh h2{font-family:'Fraunces',serif;font-weight:500;font-size:26px;color:var(--ink)}
+  .wall-section .sh span{font-size:13.5px;color:var(--ink-soft)}
+
+  .pledge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+  .pcard{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+  .pcard:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(40,30,50,.04),0 22px 50px -22px rgba(40,30,50,.3)}
+  .pcard-top{padding:22px 22px 16px;border-bottom:1px solid var(--line-soft)}
+  .pcard-org{font-family:'Fraunces',serif;font-weight:600;font-size:19px;letter-spacing:-.01em;line-height:1.2}
+  .pcard-title{font-size:13px;color:var(--ink-soft);margin-top:5px;line-height:1.4}
+  .pcard-body{padding:8px 22px 20px;flex:1}
+  .impact-line{display:flex;align-items:baseline;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line-soft)}
+  .impact-line:last-child{border-bottom:none}
+  .impact-line .n{font-family:'Fraunces',serif;font-weight:600;font-size:22px;line-height:1;flex:none;min-width:0}
+  .impact-line.online .n{color:var(--purple)} .impact-line.offline .n{color:var(--green-deep)}
+  .impact-line .d{font-size:13px;color:var(--ink-soft);line-height:1.35}
+  .pcard-quote{background:var(--paper);border-top:1px solid var(--line-soft);padding:16px 22px;font-size:13.5px;color:var(--ink);font-style:italic;line-height:1.5}
+  .pcard-quote .qm{color:var(--orange);font-family:'Fraunces',serif;font-weight:600}
+
+  .empty-wall{text-align:center;padding:50px 26px;color:var(--ink-soft)}
+
+  .wall-foot{max-width:1080px;margin:60px auto 0;padding:40px 26px 60px;text-align:center;border-top:1px solid var(--line)}
+  .wall-foot .cap{font-size:11.5px;color:var(--ink-soft);margin-bottom:16px;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+  .wall-foot img{height:48px;margin:0 auto}
+
+  @media (max-width:640px){.totals{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="wall-top">
+  <img src="assets/logo-main.png" alt="Healthy City Bengaluru">
+  <div class="live"><i></i> Live impact</div>
+</div>
+
+<div class="screen-msg" id="loading" style="height:60vh">
+  <div class="spin"></div>
+  <p>Gathering the impact…</p>
+</div>
+
+<div id="wall" class="hidden">
+  <div class="hero-wall">
+    <div class="eyebrow o">Healthy City Bengaluru · Edition II</div>
+    <h1>Together, we made Bengaluru <em>healthier</em>.</h1>
+    <p>Every number here is a promise kept. These are the organisations that pledged in 2024 and delivered, for a city with fewer non-communicable diseases and healthier everyday choices.</p>
+  </div>
+
+  <div class="totals" id="totals"></div>
+
+  <div class="race" id="race" style="max-width:1080px;margin:34px auto 0;padding:0 26px"></div>
+
+  <div class="wall-section">
+    <div class="sh"><h2>Pledges delivered</h2><span id="count-note"></span></div>
+    <div class="pledge-grid" id="grid"></div>
+  </div>
+
+  <div class="wall-foot">
+    <div class="cap">An initiative for a healthy Bengaluru by</div>
+    <img src="assets/logo-partners.png" alt="Healthy City partners">
+  </div>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/db.js"></script>
+<script>
+const inr=n=>(n||0).toLocaleString('en-IN');
+
+// animate a number counting up
+function countUp(el,target){
+  const dur=1100, start=performance.now();
+  function tick(now){
+    const t=Math.min(1,(now-start)/dur);
+    const eased=1-Math.pow(1-t,3);
+    el.textContent=inr(Math.round(target*eased));
+    if(t<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+async function boot(){
+  let data;
+  try{ data=await DB.allForDashboard(); }
+  catch(e){ console.error(e); document.getElementById('loading').innerHTML='<p>Could not load the wall right now. Please check back soon.</p>'; return; }
+
+  // only submitted pledges appear on the public wall
+  const done = data.filter(d=>d.sub && d.sub.status==='submitted');
+
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('wall').classList.remove('hidden');
+
+  // headline totals
+  let totalReached=0, totalCommitments=0;
+  done.forEach(d=>{
+    (d.sub.answers||[]).forEach(a=>{ if(a && a.actual) totalReached+=a.actual; });
+    totalCommitments+=d.pledge.commitments.length;
+  });
+  document.getElementById('totals').innerHTML=`
+    <div class="total-card"><div class="big-n" id="t-orgs">0</div><div class="lbl">organisations delivered on their pledge</div></div>
+    <div class="total-card"><div class="big-n" id="t-reached">0</div><div class="lbl">Bengalureans reached across all pledges</div></div>
+    <div class="total-card"><div class="big-n" id="t-commit">0</div><div class="lbl">specific commitments fulfilled</div></div>`;
+  countUp(document.getElementById('t-orgs'), done.length);
+  countUp(document.getElementById('t-reached'), totalReached);
+  countUp(document.getElementById('t-commit'), totalCommitments);
+
+  document.getElementById('count-note').textContent = done.length? `${done.length} organisation${done.length>1?'s':''} and counting` : '';
+
+  // progress race — collective momentum, no ranking
+  const totalOrgs=data.length;
+  const doneCount=done.length;
+  const pct=totalOrgs? Math.round(doneCount/totalOrgs*100):0;
+  let msg;
+  if(pct===0) msg="The challenge is on. The first pledges are being finalised.";
+  else if(pct<34) msg="We're off the mark. More organisations are closing out every week.";
+  else if(pct<67) msg="Momentum is building across the cohort.";
+  else if(pct<100) msg="Almost there. The cohort is nearly across the line together.";
+  else msg="Every organisation has delivered. Bengaluru rose to the challenge, together.";
+  document.getElementById('race').innerHTML=`
+    <div style="background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 26px;box-shadow:var(--shadow)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+        <div style="font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--ink)">The cohort challenge</div>
+        <div style="font-size:14px;color:var(--ink-soft)"><b style="color:var(--green-deep);font-family:'Fraunces',serif;font-size:18px">${doneCount}</b> of ${totalOrgs} organisations across the line</div>
+      </div>
+      <div style="height:16px;border-radius:9px;background:var(--line-soft);overflow:hidden">
+        <div id="race-fill" style="height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--green),var(--yellow),var(--orange));transition:width 1.2s cubic-bezier(.4,0,.1,1)"></div>
+      </div>
+      <div style="margin-top:12px;font-size:14px;color:var(--ink-soft)">${msg}</div>
+    </div>`;
+  setTimeout(()=>{ const rf=document.getElementById('race-fill'); if(rf) rf.style.width=pct+'%'; },200);
+
+  // cards
+  const grid=document.getElementById('grid');
+  if(!done.length){
+    grid.innerHTML='<div class="empty-wall">The first pledges are being finalised. Check back soon to see Bengaluru\'s impact grow.</div>';
+    return;
+  }
+  grid.innerHTML=done.map(d=>{
+    const lines=d.pledge.commitments.map((c,i)=>{
+      const a=(d.sub.answers&&d.sub.answers[i])||{};
+      if(!a.actual) return '';
+      return `<div class="impact-line ${c.mode}"><div class="n">${inr(a.actual)}</div><div class="d">${c.unit} — ${c.title.toLowerCase()}</div></div>`;
+    }).filter(Boolean).join('');
+    const quote = d.sub.closing ? `<div class="pcard-quote"><span class="qm">"</span>${escapeHtml(d.sub.closing)}<span class="qm">"</span></div>` : '';
+    return `<div class="pcard">
+      <div class="pcard-top">
+        <div class="pcard-org">${escapeHtml(d.pledge.org)}</div>
+        <div class="pcard-title">${escapeHtml(d.pledge.title||'')}</div>
+      </div>
+      <div class="pcard-body">${lines}</div>
+      ${quote}
+    </div>`;
+  }).join('');
+}
+function escapeHtml(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+boot();
+</script>
+<script src="assets/demo.js"></script>
+</body>
+</html>
